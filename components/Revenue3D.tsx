@@ -20,7 +20,20 @@ interface Palette {
   text: string;
 }
 
-const BAR = 0.62;
+const BAR = 0.66;
+
+/** A unit box whose vertex colours run from a dim base to a bright top, so every bar reads as lit from above. */
+function gradientBox() {
+  const g = new THREE.BoxGeometry(BAR, 1, BAR);
+  const position = g.getAttribute("position");
+  const colors = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    const v = position.getY(i) > 0 ? 1 : 0.16;
+    colors.set([v, v, v], i * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return g;
+}
 const MAX_H = 5.2;
 
 function readPalette(): Palette {
@@ -40,9 +53,10 @@ function Bars({ values, selected, active, onHover, onSelect, palette, still }: O
   const born = useRef<number | null>(null);
   const { camera, size, pointer } = useThree();
 
+  const box = useMemo(() => gradientBox(), []);
   const accent = useMemo(() => new THREE.Color(palette.accent), [palette.accent]);
-  const body = useMemo(() => new THREE.Color(palette.body).lerp(new THREE.Color(palette.text), 0.1), [palette.body, palette.text]);
-  const lit = useMemo(() => new THREE.Color(palette.body).lerp(new THREE.Color(palette.text), 0.38), [palette.body, palette.text]);
+  const body = useMemo(() => new THREE.Color(palette.text).lerp(new THREE.Color(palette.accent), 0.38), [palette.text, palette.accent]);
+  const lit = useMemo(() => new THREE.Color(palette.text).lerp(new THREE.Color(palette.accent), 0.15), [palette.accent, palette.text]);
 
   useFrame((state, delta) => {
     if (born.current === null) born.current = state.clock.elapsedTime;
@@ -63,8 +77,8 @@ function Bars({ values, selected, active, onHover, onSelect, palette, still }: O
         const material = mesh.material as THREE.MeshStandardMaterial;
         const on = i === selected;
         material.color.lerp(on ? accent : i === active ? lit : body, 0.2);
-        material.emissive.lerp(on ? accent : body, 0.2);
-        material.emissiveIntensity = on ? 0.55 : 0.12;
+        material.emissive.lerp(accent, 0.2);
+        material.emissiveIntensity = on ? 0.6 : 0.07;
       }
       if (cap) cap.position.set(x, h + 0.035, 0);
       if (mirror) {
@@ -76,12 +90,12 @@ function Bars({ values, selected, active, onHover, onSelect, palette, still }: O
     // Camera: fit the row to the canvas width, then drift a little with the pointer.
     const aspect = size.width / size.height;
     const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180);
-    const distance = ((n / 2 + 1.4) / (Math.tan(fov / 2) * aspect)) * 0.86 + 1.5;
+    const distance = ((n / 2 + 1.4) / (Math.tan(fov / 2) * aspect)) * 0.9 + 1.4;
     const yaw = 0.2 + (still ? 0 : pointer.x * 0.07);
-    const lift = 0.2 + (still ? 0 : pointer.y * 0.035);
+    const lift = 0.16 + (still ? 0 : pointer.y * 0.035);
     const goal = new THREE.Vector3(Math.sin(yaw) * distance, 2.3 + Math.sin(lift) * distance * 0.55, Math.cos(yaw) * distance);
     camera.position.lerp(goal, still ? 1 : 0.06);
-    camera.lookAt(n * 0.035, 2.2, 0);
+    camera.lookAt(n * 0.05, 2.2, 0);
   });
 
   return (
@@ -106,8 +120,8 @@ function Bars({ values, selected, active, onHover, onSelect, palette, still }: O
               onSelect(i);
             }}
           >
-            <boxGeometry args={[BAR, 1, BAR]} />
-            <meshStandardMaterial color={palette.body} metalness={0.35} roughness={0.38} />
+            <primitive object={box} attach="geometry" />
+            <meshStandardMaterial color={palette.text} vertexColors metalness={0.5} roughness={0.3} />
           </mesh>
           <mesh
             ref={(m) => {
@@ -127,9 +141,9 @@ function Bars({ values, selected, active, onHover, onSelect, palette, still }: O
           </mesh>
         </group>
       ))}
-      <ambientLight intensity={1.6} />
-      <directionalLight position={[6, 9, 8]} intensity={3.2} />
-      <directionalLight position={[-8, 4, -3]} intensity={0.8} color={palette.accent} />
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[5, 10, 9]} intensity={2.6} />
+      <directionalLight position={[-9, 3, 4]} intensity={1.5} color={palette.accent} />
       <pointLight position={[selected - (n - 1) / 2, targets[selected] + 1.2, 1.5]} intensity={18} distance={9} color={palette.accent} />
     </group>
   );
