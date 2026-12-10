@@ -160,23 +160,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
   );
   const exportQuery = toQuery(view, latestMonth).toString();
   const segmented = "press flex h-11 min-w-12 items-center justify-center rounded-[7px] px-4 text-label font-medium";
-  const segmentedOn = "bg-raised text-ink shadow-[0_1px_2px_rgb(0_0_0/0.12)]";
+  const segmentedOn = "bg-accent text-accent-ink";
   const segmentedOff = "text-muted hover:text-ink";
   const stepper = "press grid size-11 place-items-center rounded-md border border-line bg-raised text-ink hover:border-muted";
 
   return (
-    <main id="main" className="container pb-24">
-      <section id="overview" aria-labelledby="overview-heading" className="pt-8 sm:pt-10">
+    <main id="main" className="pb-24">
+      <section id="overview" aria-labelledby="overview-heading" className="hero-glow">
+        <div className="container pt-10 sm:pt-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <h1 id="overview-heading" className="text-label font-medium text-muted" style={{ fontFamily: "var(--font-sans)" }}>
               Monthly recurring revenue, {monthLong(latest.month)}
               {filtered && <span>, {filterSummary}</span>}
             </h1>
-            <p className="mt-1 font-display text-figure leading-none font-[650] tracking-[-0.02em]">
+            <p className="figure-ink mt-2 font-display text-figure leading-[0.92] font-[700] tracking-[-0.035em]">
               <CountUp cents={latest.mrr} />
             </p>
-            <p className="mt-3 max-w-[60ch] text-muted">
+            <p className="mt-5 max-w-[52ch] text-title leading-snug text-muted">
               {summary}
             </p>
           </div>
@@ -222,9 +223,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
           <MrrChart points={chartPoints} selected={view.month} />
         </div>
 
-        <dl className="mt-8 grid grid-cols-2 border-t border-line md:grid-cols-3 xl:grid-cols-6">
+        <dl className="panel mt-10 grid grid-cols-2 px-5 md:grid-cols-3 xl:grid-cols-6">
           {kpis.map((kpi) => (
-            <div key={kpi.label} className="border-b border-line py-4 pr-4 xl:border-b-0">
+            <div key={kpi.label} className="py-5 pr-4">
               <dt className="text-label font-medium text-muted">{kpi.label}</dt>
               <dd className="mt-1">
                 <span className="num block text-title font-semibold">{kpi.value}</span>
@@ -234,9 +235,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             </div>
           ))}
         </dl>
+        </div>
       </section>
 
-      <section id="movements" aria-labelledby="movements-heading" className="mt-16 border-t border-line pt-10 sm:mt-20">
+      <section id="movements" aria-labelledby="movements-heading" className="container mt-20 sm:mt-28">
         <AnimatedContent {...reveal}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -272,7 +274,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             </div>
           </div>
 
-          <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+          <div className="panel mt-8 grid gap-10 p-4 sm:p-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
             <Bridge point={selected} selected={view.move} hrefs={moveHrefs} />
             <AccountsPanel
               month={view.month}
@@ -286,7 +288,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
         </AnimatedContent>
       </section>
 
-      <section id="cohorts" aria-labelledby="cohorts-heading" className="mt-16 border-t border-line pt-10 sm:mt-20">
+      <section id="cohorts" aria-labelledby="cohorts-heading" className="container mt-20 sm:mt-28">
         <AnimatedContent {...reveal}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -313,13 +315,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
               ))}
             </div>
           </div>
-          <div className="mt-6">
+          <div className="panel mt-8 p-4 sm:p-8">
             <CohortTable rows={cohortRows} mode={view.cohort} />
           </div>
         </AnimatedContent>
       </section>
 
-      <section id="plans" aria-labelledby="plans-heading" className="mt-16 border-t border-line pt-10 sm:mt-20">
+      <section id="plans" aria-labelledby="plans-heading" className="container mt-20 sm:mt-28">
         <AnimatedContent {...reveal}>
           <h2 id="plans-heading" className="text-heading">
             Plans in {monthLong(latest.month)}
@@ -328,7 +330,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
             Where the revenue sits and which plan is losing customers fastest.
             {view.filters.plan ? ` Showing accounts currently on ${PLAN_LABEL[view.filters.plan]}.` : ""}
           </p>
-          <div className="mt-6">
+          <div className="panel mt-8 p-4 sm:p-8">
             <PlanTable rows={plans} />
           </div>
         </AnimatedContent>

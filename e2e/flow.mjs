@@ -86,8 +86,8 @@ async function flow(browser, width, height) {
 
   // Theme toggle
   await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "dark");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
 
   // Keyboard: the skip link is first, and a range control is reachable
   await page.goto(BASE, { waitUntil: "networkidle" });

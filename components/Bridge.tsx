@@ -51,7 +51,7 @@ export function Bridge({ point, selected, hrefs }: BridgeProps) {
               href={hrefs[movement]}
               scroll={false}
               aria-current={isSelected ? "true" : undefined}
-              className={`${rowBase} press relative min-h-14 cursor-pointer rounded-sm hover:bg-surface ${isSelected ? "bg-surface" : ""}`}
+              className={`${rowBase} press relative min-h-14 cursor-pointer rounded-sm hover:bg-raised ${isSelected ? "bg-raised" : ""}`}
             >
               {isSelected && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent" />}
               <span className="min-w-0">
@@ -65,10 +65,10 @@ export function Bridge({ point, selected, hrefs }: BridgeProps) {
                 </span>
               </span>
               <span className="num text-right font-semibold sm:order-3">{signedMoney(amount)}</span>
-              <span className="relative col-span-2 h-4 sm:order-2 sm:col-span-1" aria-hidden="true">
+              <span className="relative col-span-2 h-5 sm:order-2 sm:col-span-1" aria-hidden="true">
                 <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
                 <span
-                  className="absolute inset-y-0 min-w-0.5 rounded-[2px]"
+                  className="absolute inset-y-0 min-w-1 rounded-[4px]"
                   style={{
                     left: `${x(Math.min(from, to))}%`,
                     width: `${Math.abs(x(to) - x(from))}%`,

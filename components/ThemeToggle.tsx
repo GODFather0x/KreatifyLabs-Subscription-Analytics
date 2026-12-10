@@ -7,23 +7,16 @@ type Theme = "light" | "dark";
 const EVENT = "themechange";
 
 function read(): Theme {
-  const stored = document.documentElement.dataset.theme;
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 function subscribe(onChange: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", onChange);
   window.addEventListener(EVENT, onChange);
-  return () => {
-    media.removeEventListener("change", onChange);
-    window.removeEventListener(EVENT, onChange);
-  };
+  return () => window.removeEventListener(EVENT, onChange);
 }
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "light");
+  const theme = useSyncExternalStore<Theme>(subscribe, read, () => "dark");
   const next: Theme = theme === "dark" ? "light" : "dark";
 
   const toggle = () => {

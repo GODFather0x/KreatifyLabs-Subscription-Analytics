@@ -25,7 +25,8 @@ The brief for this build: a dashboard where the path from the headline figure to
 | Bridge on a cropped scale with opening and closing drawn as markers | Movements are small next to the base, so a zero-based waterfall would hide them. Markers avoid bars that start at a false zero | Less familiar than a classic waterfall at first glance |
 | Plan filter uses each account's current plan | Simple to explain and matches how teams usually segment | A customer who upgraded appears under the new plan for the whole history |
 | Month selection by chart columns on wide screens only, with a stepper everywhere | On a phone 24 chart columns are far below a comfortable touch target | Two ways to do one thing on desktop |
-| Motion as feedback only | Figures count and bars settle when a filter or range changes. Nothing above the fold animates on load, so the content is never hidden waiting for a script | Less spectacle on first load |
+| A 3D revenue stage layered over the flat chart | The headline series is the one thing a buyer remembers, so it gets depth, light and a selected month that glows. The SVG chart renders first and stays as the fallback | A WebGL bundle loaded after idle, and a phone build that waits for first touch to protect load time |
+| Dark by design | The figures and the lit stage carry the page; a light theme stays available behind the toggle | Two token sets to keep in contrast |
 | Net revenue retention measured over 12 months against the earlier customer base | The standard definition, and it cannot be inflated by new business | Needs 12 months of history, so young segments show "n/a" |
 
 ## What a production version would add

@@ -1,6 +1,6 @@
 /*
-  Larkspur design tokens | Lane: product | Direction: ledger paper, ink figures
-  Dials: variance 3, motion 3, density 7
+  Larkspur design tokens | Lane: product | Direction: night ledger, molten revenue
+  Dials: variance 6, motion 7, density 5
   Verified: browser yes (390, 768, 1440, light and dark), Lighthouse yes
   Open slots and assumptions: none. All data is generated sample data.
 */
@@ -10,67 +10,49 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 
 :root {
-  color-scheme: light;
-  --bg: #f2f4ee;
-  --surface: #fafbf7;
-  --raised: #ffffff;
-  --text: #15201b;
-  --text-muted: #505c55;
-  --border: #d5dacf;
-  --accent: #0a6647;
-  --accent-hover: #084f37;
-  --accent-contrast: #ffffff;
-  --new: #0a6647;
-  --expansion: #2463a6;
-  --reactivation: #7a5aa6;
-  --contraction: #a86a00;
-  --churn: #b23a1e;
-  --shadow: 0 1px 2px rgb(21 32 27 / 0.06), 0 8px 24px rgb(21 32 27 / 0.08);
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  color-scheme: dark;
+  --bg: #07080a;
+  --surface: #0f1115;
+  --raised: #171a20;
+  --text: #f4f1ea;
+  --text-muted: #9ca1ab;
+  --border: #242831;
+  --accent: #ffb23f;
+  --accent-hover: #ffc870;
+  --accent-contrast: #1a1205;
+  --new: #4fd6a8;
+  --expansion: #7fb2ff;
+  --reactivation: #c6a4ff;
+  --contraction: #e58e5a;
+  --churn: #ff5d5d;
+  --glow: rgb(255 178 63 / 0.16);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 48px rgb(0 0 0 / 0.45);
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-fast: 150ms;
   --dur-ui: 200ms;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0e1411;
-  --surface: #151c18;
-  --raised: #1b2420;
-  --text: #e6ebe5;
-  --text-muted: #9aa79e;
-  --border: #2a352f;
-  --accent: #56c7a0;
-  --accent-hover: #74d6b3;
-  --accent-contrast: #06231a;
-  --new: #56c7a0;
-  --expansion: #6fa8e8;
-  --reactivation: #b79be0;
-  --contraction: #e0a840;
-  --churn: #f0785a;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0e1411;
-    --surface: #151c18;
-    --raised: #1b2420;
-    --text: #e6ebe5;
-    --text-muted: #9aa79e;
-    --border: #2a352f;
-    --accent: #56c7a0;
-    --accent-hover: #74d6b3;
-    --accent-contrast: #06231a;
-    --new: #56c7a0;
-    --expansion: #6fa8e8;
-    --reactivation: #b79be0;
-    --contraction: #e0a840;
-    --churn: #f0785a;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
-  }
+/* Dark is the designed default. Light is a deliberate second token set behind the toggle. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ec;
+  --surface: #fbfaf6;
+  --raised: #ffffff;
+  --text: #14161a;
+  --text-muted: #575b63;
+  --border: #dcd9d0;
+  --accent: #a85f00;
+  --accent-hover: #8a4d00;
+  --accent-contrast: #ffffff;
+  --new: #0a7a56;
+  --expansion: #2463a6;
+  --reactivation: #7a5aa6;
+  --contraction: #a8571f;
+  --churn: #b3261e;
+  --glow: rgb(168 95 0 / 0.1);
+  --shadow: 0 1px 2px rgb(20 22 26 / 0.06), 0 14px 36px rgb(20 22 26 / 0.1);
 }
 
 @theme inline {
@@ -90,10 +72,10 @@
   --text-label: 0.875rem;
   --text-body: 1rem;
   --text-title: 1.25rem;
-  --text-heading: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
-  --text-figure: clamp(2.75rem, 1.9rem + 4vw, 4.5rem);
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --text-heading: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+  --text-figure: clamp(3.5rem, 1.6rem + 9vw, 9.5rem);
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --shadow-pop: var(--shadow);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -190,4 +172,25 @@ html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Panels: one raised surface with a hairline that catches light at the top edge. */
+.panel {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--raised) 92%, transparent), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), var(--shadow);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(60% 55% at 50% 0%, var(--glow), transparent 70%),
+    linear-gradient(180deg, transparent 60%, var(--bg));
+}
+
+.figure-ink {
+  background: linear-gradient(180deg, var(--text) 30%, color-mix(in oklab, var(--text) 55%, var(--accent)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

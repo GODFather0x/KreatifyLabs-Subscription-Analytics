@@ -5,7 +5,7 @@ import type { CohortMode, CohortRow } from "@/lib/metrics/engine";
 function tint(value: number, floor: number) {
   const span = Math.max(1 - floor, 0.01);
   const t = Math.min(Math.max((value - floor) / span, 0), 1.15);
-  return 6 + t * 40;
+  return 8 + t * 52;
 }
 
 export function CohortTable({ rows, mode }: { rows: CohortRow[]; mode: CohortMode }) {
@@ -27,7 +27,7 @@ export function CohortTable({ rows, mode }: { rows: CohortRow[]; mode: CohortMod
         </caption>
         <thead>
           <tr className="text-muted">
-            <th scope="col" className="sticky left-0 z-10 w-28 bg-bg py-2 pr-3 text-left font-medium">Signup month</th>
+            <th scope="col" className="sticky left-0 z-10 w-28 bg-surface py-2 pr-3 text-left font-medium">Signup month</th>
             <th scope="col" className="w-28 px-2 py-2 text-right font-medium">{mode === "logos" ? "Customers" : "Starting MRR"}</th>
             {Array.from({ length: horizon }, (_, k) => (
               <th key={k} scope="col" className="num px-1 py-2 text-center font-medium">
@@ -40,7 +40,7 @@ export function CohortTable({ rows, mode }: { rows: CohortRow[]; mode: CohortMod
         <tbody>
           {rows.map((row) => (
             <tr key={row.month}>
-              <th scope="row" className="sticky left-0 z-10 bg-bg py-1 pr-3 text-left font-medium whitespace-nowrap">
+              <th scope="row" className="sticky left-0 z-10 bg-surface py-1 pr-3 text-left font-medium whitespace-nowrap">
                 {monthLabel(row.month)}
               </th>
               <td className="num px-2 text-right text-muted">{mode === "logos" ? count(row.size) : money(row.baseMrr)}</td>

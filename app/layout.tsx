@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f4ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1411" },
+    { color: "#07080a" },
   ],
 };
 
@@ -39,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-40 border-b border-line bg-bg">
+        <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-xl">
           <div className="container flex h-14 items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <Mark />

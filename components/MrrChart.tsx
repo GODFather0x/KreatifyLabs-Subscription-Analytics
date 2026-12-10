@@ -1,7 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { money, moneyCompact, monthLabel, monthLong, monthShort, signedMoney } from "@/lib/format";
@@ -16,6 +18,8 @@ export interface ChartPoint {
   href: string;
 }
 
+const Revenue3D = dynamic(() => import("./Revenue3D"), { ssr: false });
+
 const GAINS = MOVEMENTS.filter((m) => MOVEMENT_SIGN[m] === 1);
 const LOSSES = MOVEMENTS.filter((m) => MOVEMENT_SIGN[m] === -1);
 
@@ -28,6 +32,32 @@ function niceCeiling(value: number) {
 
 export function MrrChart({ points, selected }: { points: ChartPoint[]; selected: string }) {
   const [active, setActive] = useState<number | null>(null);
+  const [stage, setStage] = useState<"flat" | "loading" | "live">("flat");
+  const router = useRouter();
+
+  // The 3D stage is an enhancement: it loads after the page is idle, and only where WebGL is available.
+  useEffect(() => {
+    const start = () => {
+      try {
+        if (document.createElement("canvas").getContext("webgl2")) setStage("loading");
+      } catch {
+        // No WebGL: the SVG chart stays.
+      }
+    };
+    // Phones start the stage on first touch or scroll, so it never competes with the first render.
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      const events = ["pointerdown", "scroll", "keydown"] as const;
+      const once = () => {
+        events.forEach((name) => window.removeEventListener(name, once));
+        start();
+      };
+      events.forEach((name) => window.addEventListener(name, once, { passive: true }));
+      return () => events.forEach((name) => window.removeEventListener(name, once));
+    }
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 400);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(idle) : window.clearTimeout(idle));
+  }, []);
+  const live = stage === "live";
   const root = useRef<HTMLElement>(null);
   const mounted = useRef(false);
   const n = points.length;
@@ -74,7 +104,7 @@ export function MrrChart({ points, selected }: { points: ChartPoint[]; selected:
       </figcaption>
 
       <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-        <div className="relative h-52 sm:h-72" aria-hidden="true">
+        <div className={`relative h-64 transition-opacity duration-500 sm:h-[26rem] ${live ? "opacity-0" : ""}`} aria-hidden="true">
           {ticks.map((tick) => (
             <span
               key={tick}
@@ -86,7 +116,20 @@ export function MrrChart({ points, selected }: { points: ChartPoint[]; selected:
           ))}
         </div>
 
-        <div className="relative h-52 sm:h-72" onPointerLeave={() => setActive(null)}>
+        <div className="relative h-64 sm:h-[26rem]" onPointerLeave={() => setActive(null)}>
+          {stage !== "flat" && (
+            <div className={`absolute -inset-x-2 -top-6 bottom-0 transition-opacity duration-700 ${live ? "opacity-100" : "opacity-0"}`}>
+              <Revenue3D
+                values={points.map((p) => p.mrr)}
+                selected={Math.max(selectedIndex, 0)}
+                active={active}
+                onHover={setActive}
+                onSelect={(i) => router.push(points[i].href, { scroll: false })}
+                onReady={() => setStage("live")}
+              />
+            </div>
+          )}
+          <div className={`absolute inset-0 transition-opacity duration-500 ${live ? "pointer-events-none opacity-0" : ""}`}>
           {ticks.map((tick) => (
             <span
               key={tick}
@@ -126,7 +169,9 @@ export function MrrChart({ points, selected }: { points: ChartPoint[]; selected:
             ),
           )}
 
-          <div className="absolute inset-0 grid" style={columns}>
+          </div>
+
+          <div className={`absolute inset-0 grid ${live ? "pointer-events-none" : ""}`} style={columns}>
             {points.map((p, i) => (
               <div key={p.month} className="relative" onPointerEnter={() => setActive(i)}>
                 <Link
@@ -137,7 +182,7 @@ export function MrrChart({ points, selected }: { points: ChartPoint[]; selected:
                   onBlur={() => setActive(null)}
                   aria-current={p.month === selected ? "true" : undefined}
                   aria-label={`${monthLong(p.month)}: ${money(p.mrr)} MRR, net change ${signedMoney(p.net)}. Show movements.`}
-                  className="absolute inset-0 hidden cursor-pointer rounded-sm hover:bg-ink/5 min-[1100px]:block"
+                  className={`absolute inset-0 hidden cursor-pointer rounded-sm min-[1100px]:block ${live ? "" : "hover:bg-ink/5"}`}
                 />
               </div>
             ))}
@@ -148,9 +193,11 @@ export function MrrChart({ points, selected }: { points: ChartPoint[]; selected:
               aria-hidden="true"
               className="pointer-events-none absolute top-2 z-10 w-56 rounded-md border border-line bg-raised p-3 shadow-pop"
               style={
-                shown < n / 2
-                  ? { left: `calc(${((shown + 0.5) / n) * 100}% + 12px)` }
-                  : { right: `calc(${(1 - (shown + 0.5) / n) * 100}% + 12px)` }
+                live
+                  ? { left: 0 }
+                  : shown < n / 2
+                    ? { left: `calc(${((shown + 0.5) / n) * 100}% + 12px)` }
+                    : { right: `calc(${(1 - (shown + 0.5) / n) * 100}% + 12px)` }
               }
             >
               <p className="text-label font-medium text-muted">{monthLabel(points[shown].month)}</p>
